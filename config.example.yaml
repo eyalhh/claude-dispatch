@@ -1,0 +1,26 @@
+# claude-dispatch config. Installed to ~/.config/claude-dispatch/config.yaml.
+
+listen: 127.0.0.1:8642
+
+# Requests whose model matches no route, and every non-/v1/messages call
+# Claude Code makes, go here.
+default_provider: anthropic
+
+providers:
+  anthropic:
+    base_url: https://api.anthropic.com
+    auth: passthrough          # forward Claude Code's own login (subscription OAuth or API key)
+
+  zai:
+    base_url: https://api.z.ai/api/anthropic
+    auth: bearer               # Authorization: Bearer <key>; your Anthropic login is removed
+    api_key_env: ZAI_API_KEY   # read from the proxy's environment (make install copies it into the launchd agent)
+    strip_betas:
+      - oauth-*                # don't advertise the Anthropic OAuth beta to z.ai
+
+# First match wins; globs, case-insensitive. Covers glm-5.4, glm-5.3, glm-5.3-flash, ...
+routes:
+  - match: "glm-*"
+    provider: zai
+  - match: "claude-*"
+    provider: anthropic
